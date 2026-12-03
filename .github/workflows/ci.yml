@@ -33,7 +33,6 @@ jobs:
 
       - name: Push image to GHCR
         run: |
-          # GHCR names must be lowercase; ",," lowercases the owner name
           IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/iris-streamlit:latest
           docker tag iris-streamlit "$IMAGE"
           docker push "$IMAGE"
