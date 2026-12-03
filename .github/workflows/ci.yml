@@ -1,0 +1,39 @@
+name: Iris CI
+
+on:
+  push:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest==9.2.0
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Build Docker image
+        run: docker build -t iris-streamlit .
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Push image to GHCR
+        run: |
+          # GHCR names must be lowercase; ",," lowercases the owner name
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/iris-streamlit:latest
+          docker tag iris-streamlit "$IMAGE"
+          docker push "$IMAGE"
